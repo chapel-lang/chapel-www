@@ -61,6 +61,7 @@ description = "Slides and videos from Chapel-related presentations"
 {{</publication-list>}}
 
 {{<publication-list "recent" "Other Recent Chapel Presentations">}}
+  {{<artifact-listing "sc26bof">}}
   {{<artifact-listing "vatech2026">}}
   {{<artifact-listing "uw-ssec26">}}
   {{<artifact-listing "fosdem26">}}
