@@ -19,6 +19,8 @@ please let us know.
 
 <!-- Nov 2026 -->
 
+{{<artifact-listing "sc26bof">}}
+
 <!-- Oct 2026 -->
 
 <!-- Sep 2026 -->
