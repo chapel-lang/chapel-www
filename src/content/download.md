@@ -7,7 +7,7 @@ keywords = ["TODO"]
 title="From Source"
 id="source"
 description="""
-To install Chapel from source, download **[chapel-2.10.0.tar.gz](https://github.com/chapel-lang/chapel/releases/download/2.10.0/chapel-2.10.0.tar.gz)** from [GitHub](https://github.com/chapel-lang/chapel/releases/tag/2.10.0), then unpack and build it as described in the [Quickstart instructions](https://chapel-lang.org/docs/usingchapel/QUICKSTART.html#building-from-source).
+To install Chapel from source, download **[chapel-2.11.0.tar.gz](https://github.com/chapel-lang/chapel/releases/download/2.11.0/chapel-2.11.0.tar.gz)** from [GitHub](https://github.com/chapel-lang/chapel/releases/tag/2.11.0), then unpack and build it as described in the [Quickstart instructions](https://chapel-lang.org/docs/usingchapel/QUICKSTART.html#building-from-source).
 """
 
 [[configurations]]
@@ -54,7 +54,15 @@ Users of HPE Cray EX systems can use Chapel as follows:
 1. Load the Chapel module: `module load chapel`
 2. Read [$CHPL_HOME/doc/rst/platforms/cray.rst](https://chapel-lang.org/docs/platforms/cray.html) for quick-start instructions and more detailed notes.
 
-If these steps don't work, be sure that the latest version of Chapel (2.10) is installed on your system.  If it isn't, ask your system administrator to install its RPM ([x86_64](https://myenterpriselicense.hpe.com/cwp-ui/product-details/CHAPEL_EX-OSP/Multiple/sw_osp), [aarch64](https://myenterpriselicense.hpe.com/cwp-ui/product-details/CHAPEL_AARCH64-OSP/Multiple/sw_osp)).  Alternatively, you can build from source using the [instructions above](#source). If the latest version doesn't work for you, send us a [bug report](https://chapel-lang.org/docs/usingchapel/bugs.html).
+If the Chapel module is not available on your system, ask your system
+administrator to install its RPM
+([x86_64](https://myenterpriselicense.hpe.com/cwp-ui/product-details/CHAPEL_EX-OSP/Multiple/sw_osp),
+[aarch64](https://myenterpriselicense.hpe.com/cwp-ui/product-details/CHAPEL_AARCH64-OSP/Multiple/sw_osp)).
+
+Note that support for pre-built HPE Cray EX modules was discontinued
+in Chapel 2.11.  If interested in version 2.11 or later, you will need
+to build from source using the following instructions.
+
 
 #### Installing Chapel on HPE Apollo, HPE Cray XD, Cray XC, and Cray CS systems
 Users of other HPE or Cray systems should download Chapel and build from source, referring to [$CHPL_HOME/doc/rst/platforms/cray.rst](https://chapel-lang.org/docs/platforms/cray.html#building-chapel-for-an-hpe-cray-system-from-source) for details.
@@ -77,9 +85,9 @@ for more information on these options.
 
 The packages can be installed as follows:
 1. Download the package for your system using one of the following links:
-{{<pkg-list "2.10.0">}}
+{{<pkg-list "2.11.0">}}
 
-2. Check its SHA256 checksum using the values and instructions on the corresponding [GitHub release page](https://github.com/chapel-lang/chapel/releases/tag/2.10.0/).
+2. Check its SHA256 checksum using the values and instructions on the corresponding [GitHub release page](https://github.com/chapel-lang/chapel/releases/tag/2.11.0/).
 
 3. Install using the system package manager.
    - For RPM based distributions (Fedora, RHEL, etc), use: `dnf install ./<chapel package name>`
