@@ -89,7 +89,7 @@ if (pagePath == "") {
 function dropSetup() {
   var currentRelease = "2.10"; // what does the public have?
   var stagedRelease = "2.11";  // is there a release staged but not yet public?
-  var nextRelease = "2.11";    // what's the next release? (on docs/main)
+  var nextRelease = "2.12";    // what's the next release? (on docs/main)
   var button = document.getElementById("versionButton");
   // Uses unicode down-pointing triangle
   var arrow = " &#9660;";
