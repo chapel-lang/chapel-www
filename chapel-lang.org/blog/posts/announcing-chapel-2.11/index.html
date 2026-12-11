@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+
+<html data-theme="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#00cbff" name="theme-color"/>
+<meta content="Highlights of the December 2026 release of Chapel 2.11, our 20th anniversary release!" name="description"/>
+<link href="//cdnjs.cloudflare.com/ajax/libs/normalize/5.0.0/normalize.min.css" media="screen,print" rel="stylesheet"/>
+<style>.sidenote-checkbox { display: none; }</style>
+<style>.feather { width: 1rem; height: 1rem; }</style>
+<link href="../../scss/style.min.css" media="screen,print" rel="stylesheet"/>
+<link href="../../scss/sidenotes.min.css" media="screen,print" rel="stylesheet"/>
+<link href="../../css/syntax.min.css" media="screen,print" rel="stylesheet"/>
+<link href="../../scss/syntax-terminal.min.css" media="screen,print" rel="stylesheet"/>
+<link href="../../scss/code.min.css" media="screen,print" rel="stylesheet"/>
+<link href="../../img/favicon.ico" rel="icon" type="image/png"/>
+<script defer="" src="../../js/dropdown-menu.js"></script>
+<script defer="" src="../../js/toc.js"></script>
+<noscript><style>.table-of-contents.sticky div.wrapper { position: relative; top: auto; }</style></noscript>
+<title>Announcing Chapel 2.11, our 20th anniversary release!</title>
+</head>
+<body>
+<header>
+<div class="container">
+<a class="site-title" href="../../">
+<img alt="Chapel logo" height="50" src="../../img/logo.png" width="50"/>
+<h1>Chapel Language Blog</h1>
+</a>
+</div>
+<nav id="Header">
+<div class="container">
+<a href="../../about">About</a>
+<a href="https://chapel-lang.org">Chapel Website</a>
+<a href="../../featured">Featured</a>
+<a href="../../series">Series</a>
+<a href="../../tags">Tags</a>
+<a href="../../authors">Authors</a>
+<a href="../../posts">All Posts</a>
+</div>
+</nav>
+</header>
+<main class="container">
+<h2>Announcing Chapel 2.11, our 20th anniversary release!</h2>
+<div class="post-subscript">
+<p>Posted on December 10, 2026.</p>
+<p>
+        Tags:
+        
+        <a class="button" href="../../tags/libraries/">Libraries</a>
+<a class="button" href="../../tags/devops/">DevOps</a>
+</p>
+<p>
+    By:
+    <a href="../../authors/david-longnecker">David Longnecker</a>, <a href="../../authors/jade-abraham">Jade Abraham</a>, <a href="../../authors/anna-rift">Anna Rift</a>, <a href="../../authors/ben-harshbarger">Ben Harshbarger</a>, <a href="../../authors/brad-chamberlain">Brad Chamberlain</a>
+</p>
+<p>
+        Part of a series: <a href="../../series/release-announcements/">Release Announcements</a>
+</p>
+</div>
+<div class="post-content">
+<div class="table-of-contents sticky">
+<div class="wrapper">
+<span class="header">Table of Contents</span>
+<nav id="TableOfContents">
+<ul>
+<li><a href="#20-years-of-chapel-releases-briefly">20 Years of Chapel Releases (Briefly)</a></li>
+<li><a href="#but-enough-about-the-past">But Enough About the Past…</a></li>
+<li><a href="#dynamic-loading-improvements">Dynamic Loading Improvements</a>
+<ul>
+<li><a href="#creating-a-sample-library">Creating a Sample Library</a></li>
+<li><a href="#loading-the-library">Loading the Library</a></li>
+<li><a href="#using-classes-across-programs">Using Classes Across Programs</a></li>
+<li><a href="#compiling-and-running-the-app">Compiling and Running the App</a></li>
+</ul>
+</li>
+<li><a href="#github-actions-testing">GitHub Actions Testing</a>
+<ul>
+<li><a href="#improvements-to-performance">Improvements to Performance</a></li>
+<li><a href="#expanded-test-coverage">Expanded Test Coverage</a></li>
+<li><a href="#more-useful-testing-and-results">More Useful Testing and Results</a></li>
+</ul>
+</li>
+<li><a href="#for-more-information">For More Information</a></li>
+</ul>
+</nav>
+</div>
+</div>
+<p>Today, the Chapel developer community is proud to announce the
+release of Chapel 2.11.  This version represents a major milestone
+for the community, as it represents twenty years of open-source
+Chapel releases.</p>
+<h3 id="20-years-of-chapel-releases-briefly">
+<a href="#20-years-of-chapel-releases-briefly">20 Years of Chapel Releases (Briefly)</a>
+</h3>
+<p>Our first open-source release of Chapel was version 0.4, made
+available on December 15, 2006.  Though the core parallel features
+in that release are the same ones that sustain the language today,
+their implementation was <a href="https://github.com/chapel-lang/chapel/tree/75ccaa6d49f3cf2bc710de544a6341421c2cfd2a">still in its
+infancy</a>,
+not yet supporting multiple locales or distributed memory runs,
+which were still over a year away.  The core sequential language
+features were also simplistic and impoverished compared to what
+they’ve become, where a great deal of credit goes to our users for
+their ongoing, excellent feedback.  Version 0.4 predated so many key
+advances that feel fundamental to Chapel releases today, from
+nightly performance testing, to online documentation; the use of
+LLVM, <code>git</code>, and GitHub; modern CI; Docker, Homebrew, Spack, and
+Linux packages; GPU support; <a href="https://hpsf.io/blog/2025/hpsf-welcomes-chapel/">HPSF
+membership</a>;
+<a href="../../tags/tools/">developer tools</a>; and so many other
+things over the intervening two decades.</p>
+<p>As noted in Brad’s recent <a href="../../posts/30years/"><em>Reflections on 30 Years of HPC
+Programming</em></a> article, the parallel hardware
+landscape has changed significantly over Chapel’s lifetime, and we
+strongly believe that the project’s <span class="sidenote"><label class="sidenote-label" for="sidenote-0">core philosophies</label><input class="sidenote-checkbox" id="sidenote-0" type="checkbox"/><span class="sidenote-content sidenote-right" style="margin-top: -6.5rem"><span class="sidenote-delimiter">[note:</span>Things like expressing parallelism and
+locality distinctly from each other and the target hardware,
+supporting a post-SPMD global view of parallelism, using lexical
+scoping to implement its global partitioned namespace, and
+supporting arbitrary mixtures of data and task
+parallelism.<span class="sidenote-delimiter">]</span></span></span>, as established by David Callahan and
+other founding members, are a large part of its adaptability.  We’re
+very grateful to the <a href="https://github.com/chapel-lang/chapel/blob/release/2.11/CONTRIBUTORS.md">200+
+contributors</a>
+who have helped Chapel achieve its current status and capabilities
+over this time, and for enabling <a href="../../series/7-questions-for-chapel-users/">users from such diverse
+backgrounds</a> to
+express their computations productively.  Your contributions truly
+demonstrate the strength of being an open-source project.</p>
+<h3 id="but-enough-about-the-past">
+<a href="#but-enough-about-the-past">But Enough About the Past…</a>
+</h3>
+<p>Today’s Chapel 2.11 release focuses on improvements to Chapel’s
+language features, compiler, development process, and release
+formats.  As always, you can <a href="https://chapel-lang.org/download/">download and
+install</a> the new release in a
+<span class="sidenote"><label class="sidenote-label" for="sidenote-1">variety of formats</label><input class="sidenote-checkbox" id="sidenote-1" type="checkbox"/><span class="sidenote-content sidenote-right" style="margin-top: -3.5rem"><span class="sidenote-delimiter">[note:</span>Please note that some
+release formats may not yet be available at time of
+publication.<span class="sidenote-delimiter">]</span></span></span>, including Spack, Homebrew, various
+Linux package managers, Docker, and source tarballs.</p>
+<p>This article focuses on a pair of highlights in Chapel 2.11:</p>
+<ul>
+<li>
+<p>Advances in recent features for <a href="#dynamic-loading-improvements">dynamically
+loading</a> parallel Chapel libraries</p>
+</li>
+<li>
+<p>Improvements to <a href="#github-actions-testing">our GitHub Actions-based
+testing</a> in support of open development</p>
+</li>
+</ul>
+<p>Other notable highlights of Chapel 2.11 not covered in this article
+include:</p>
+<ul>
+<li>
+<p>Support for LLVM 23 as Chapel’s preferred back-end</p>
+</li>
+<li>
+<p>Improved compile times for user programs</p>
+</li>
+<li>
+<p>Support for GPU computing using ROCm 10 and CUDA 13</p>
+</li>
+<li>
+<p>Improved support for interoperating with external C macros and
+routines</p>
+</li>
+<li>
+<p>Additional configurations in Chapel Linux packages and
+documentation thereof</p>
+</li>
+<li>
+<p>Documentation for new support for Chapel in Pulsar (<a href="https://packages.pulsar-edit.dev/packages/pulsar-ide-chapel">released
+separately</a>)</p>
+</li>
+</ul>
+<p>For further details on these, and other, changes in Chapel 2.11,
+please see its
+<a href="https://github.com/chapel-lang/chapel/blob/release/2.11/CHANGES.md">CHANGES.md</a>
+file.  And as always, a big thanks to <a href="https://github.com/chapel-lang/chapel/blob/release/2.11/CONTRIBUTORS.md">everyone who
+contributed</a>
+to version 2.11!</p>
+<h3 id="dynamic-loading-improvements">
+<a href="#dynamic-loading-improvements">Dynamic Loading Improvements</a>
+</h3>
+<p>This release introduces several improvements to Chapel’s dynamic
+loading capabilities:</p>
+<ul>
+<li>
+<p>Chapel programs can now be dynamically loaded with a new,
+simplified API</p>
+</li>
+<li>
+<p>It’s now possible for Chapel programs to invoke virtual methods on
+classes across program boundaries when the class definitions are
+known by both the host and loaded program.  The correct method
+will be called at runtime regardless of which Chapel program
+invokes a method on a given instance.</p>
+</li>
+<li>
+<p>Dynamically loaded Chapel programs are now rejected at load time
+if their build configurations do not match that of the host
+program or Chapel runtime</p>
+</li>
+</ul>
+<p>The rest of this section illustrates these changes with an example.</p>
+<h4 id="creating-a-sample-library">
+<a href="#creating-a-sample-library">Creating a Sample Library</a>
+</h4>
+<p>Suppose we have a base class and a derived class that we want to
+utilize in the code of both a dynamic library and a host
+application:</p>
+<div class="file" data-code-path="code/Common.chpl" data-code-type="main" data-start-line="1">
+<div class="file-header">
+<a download="Common.chpl" href="code/Common.chpl">Common.chpl</a>
+</div>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre class="chroma" tabindex="0"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span><span class="lnt">8
+</span><span class="lnt">9
+</span></code></pre></td>
+<td class="lntd">
+<pre class="chroma" tabindex="0"><code class="language-chapel" data-lang="chapel"><span class="line"><span class="cl"><span class="k">module</span><span class="w"> </span><span class="nc">Common</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="k">class</span><span class="w"> </span><span class="nc">BaseClass</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">proc</span><span class="w"> </span><span class="nf">sayHello</span><span class="p">()</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="nx">writeln</span><span class="p">(</span><span class="s">'Hello from base class!'</span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="k">class</span><span class="w"> </span><span class="nc">DerivedClass</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nx">BaseClass</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="k">override</span><span class="w"> </span><span class="k">proc</span><span class="w"> </span><span class="nf">sayHello</span><span class="p">()</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="nx">writeln</span><span class="p">(</span><span class="s">'Hello from derived class!'</span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+</div>
+<p>Note that both of the classes defined here declare a virtual method,
+<code>sayHello()</code>, which indicates which class type it was invoked on.</p>
+<p>Next, let’s look at a simple library that makes use of the class
+types:</p>
+<div class="file" data-code-path="code/Library.chpl" data-code-type="main" data-start-line="1">
+<div class="file-header">
+<a download="Library.chpl" href="code/Library.chpl">Library.chpl</a>
+</div>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre class="chroma" tabindex="0"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span></code></pre></td>
+<td class="lntd">
+<pre class="chroma" tabindex="0"><code class="language-chapel" data-lang="chapel"><span class="line"><span class="cl"><span class="k">use</span><span class="w"> </span><span class="nx">Common</span><span class="p">,</span><span class="w"> </span><span class="nx">CTypes</span><span class="p">,</span><span class="w"> </span><span class="nx">List</span><span class="p">;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">var</span><span class="w"> </span><span class="nx">instances</span><span class="p">:</span><span class="w"> </span><span class="nx">list</span><span class="p">(</span><span class="k">owned</span><span class="w"> </span><span class="nx">BaseClass</span><span class="p">?);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// Create and return a class object whose dynamic type depends on `makeSubclass`
+</span></span></span><span class="line"><span class="cl"><span class="k">export</span><span class="w"> </span><span class="k">proc</span><span class="w"> </span><span class="nf">prepareClass</span><span class="p">(</span><span class="nx">makeSubclass</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">):</span><span class="w"> </span><span class="nx">c_ptr</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="kd">var</span><span class="w"> </span><span class="nx">x</span><span class="p">:</span><span class="w"> </span><span class="k">owned</span><span class="w"> </span><span class="nx">BaseClass</span><span class="p">?</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nx">makeSubclass</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nx">DerivedClass</span><span class="p">()</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">                                            </span><span class="k">else</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nx">BaseClass</span><span class="p">();</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">ptrToClass</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">c_ptrTo</span><span class="p">(</span><span class="nx">x</span><span class="p">):</span><span class="w"> </span><span class="nx">c_ptr</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nx">instances</span><span class="p">.</span><span class="nx">pushBack</span><span class="p">(</span><span class="nx">x</span><span class="p">);</span><span class="w"> </span><span class="c1">// store a reference to `x` to keep it alive
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">ptrToClass</span><span class="p">;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">// Convert the `ptr` argument to a `BaseClass` and invoke `sayHello()` on it
+</span></span></span><span class="line"><span class="cl"><span class="k">export</span><span class="w"> </span><span class="k">proc</span><span class="w"> </span><span class="nf">useClass</span><span class="p">(</span><span class="nx">ptr</span><span class="p">:</span><span class="w"> </span><span class="nx">c_ptr</span><span class="p">(</span><span class="kt">void</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="kd">var</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ptr</span><span class="p">:</span><span class="w"> </span><span class="k">unmanaged</span><span class="w"> </span><span class="nx">BaseClass</span><span class="p">?</span><span class="w"> </span><span class="k">then</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nx">x</span><span class="p">.</span><span class="nx">sayHello</span><span class="p">();</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="k">else</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nx">halt</span><span class="p">(</span><span class="s">"Got NULL pointer in useClass()"</span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div>
+</div>
+<p>This library exports two procedures:</p>
+<ul>
+<li>
+<p>one that creates and returns an object of one of the two class
+types, as determined by an argument</p>
+</li>
+<li>
+<p>a second that invokes the <code>sayHello()</code> method on its class object
+argument</p>
+</li>
+</ul>
+<details>
+<summary><strong>(‘‘Wait, why does the library cast the classes to/from <code>c_ptr(void)</code> …?’’)</strong></summary>
+<div style="padding-left: 2vw; padding-right: 2vw; padding-bottom: 2ch;">
+        Note that these procedures are returning/accepting their class
+objects as <code>c_ptr(void)</code> types, which is a generic C-style <code>void*</code>
+pointer in Chapel.  This is due to a limitation in which exported
+Chapel procedures are currently unable to return class types.  As a
+workaround, such class variables can be cast to <code>c_ptr(void)</code> and
+then cast back to classes later.  This limitation is a <a href="https://github.com/chapel-lang/chapel/issues/9326">known
+issue</a> that
+should be addressed in the future.
+    </div>
+</details>
+<p>To compile this library for dynamic loading, we use the following
+command-line, which says to create a dynamic library using
+position-independent code (PIC), and to avoid bundling the runtime
+library:</p>
+<pre tabindex="0"><code class="language-terminal" data-lang="terminal">$ chpl --library --dynamic --lib-pic=pic --no-builtin-runtime Library.chpl
+</code></pre><h4 id="loading-the-library">
+<a href="#loading-the-library">Loading the Library</a>
+</h4>
+<p>Now let’s write an application to use the library above.  We start
+by using the <code>Common</code> module to get the definitions of the classes,
+the <code>CTypes</code> module to get the <code>c_ptr</code> type, and the
+<code>DynamicLibrary</code> module to load the library:</p>
+<div class="highlight" data-code-path="code/announcing-chapel-2.11.chpl" data-code-section="middle" data-code-type="main" data-start-line="1"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre class="chroma" tabindex="0"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre class="chroma" tabindex="0"><code class="language-Chapel" data-lang="Chapel"><span class="line"><span class="cl"><span class="k">use</span><span class="w"> </span><span class="nx">Common</span><span class="p">,</span><span class="w"> </span><span class="nx">CTypes</span><span class="p">,</span><span class="w"> </span><span class="nx">DynamicLibrary</span><span class="p">;</span><span class="w">
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p>This line hints at our first improvement in the 2.11 release, which
+is that the previous
+<a href="https://chapel-lang.org/docs/2.10/modules/packages/DynamicLoading.html"><code>DynamicLoading</code></a>
+module has been replaced by a new module called
+<a href="https://chapel-lang.org/docs/2.11/modules/packages/DynamicLibrary.html"><code>DynamicLibrary</code></a>.
+This new module features API and naming improvements based on early
+reactions to the previous prototype.</p>
+<p>As an example of how the API has improved, in prior releases, users
+had to supply a complete path when loading a library file, including
+the specification of a platform-specific extension like <code>.so</code> or
+<code>.dylib</code>.  In the new Chapel 2.11 module, the OS-specific details
+are handled by the free-standing <code>load()</code> procedure, which reduces
+boilerplate.  It automatically computes the full path to the
+library, including the OS-specific extension and an optional
+user-specified directory:</p>
+<div class="highlight" data-code-path="code/announcing-chapel-2.11.chpl" data-code-section="middle" data-code-type="main" data-start-line="3"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre class="chroma" tabindex="0"><code><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre class="chroma" tabindex="0"><code class="language-Chapel" data-lang="Chapel"><span class="line"><span class="cl"><span class="kd">var</span><span class="w"> </span><span class="nx">lib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">load</span><span class="p">(</span><span class="s">'Library'</span><span class="p">,</span><span class="w"> </span><span class="nx">directory</span><span class="o">=</span><span class="s">'./lib'</span><span class="p">);</span><span class="w">
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p>Next, we compute the procedure types that we want to invoke, and use
+them to retrieve the library’s exported procedures by name:</p>
+<div class="highlight" data-code-path="code/announcing-chapel-2.11.chpl" data-code-section="middle" data-code-type="main" data-start-line="5"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre class="chroma" tabindex="0"><code><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span><span class="lnt">8
+</span><span class="lnt">9
+</span></code></pre></td>
+<td class="lntd">
+<pre class="chroma" tabindex="0"><code class="language-Chapel" data-lang="Chapel"><span class="line"><span class="cl"><span class="kd">type</span><span class="w"> </span><span class="nx">prepareClassType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">proc</span><span class="p">(</span><span class="nx">makeSubclass</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">):</span><span class="w"> </span><span class="nx">c_ptr</span><span class="p">(</span><span class="kt">void</span><span class="p">),</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">     </span><span class="nx">useClassType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">proc</span><span class="p">(</span><span class="nx">ptr</span><span class="p">:</span><span class="w"> </span><span class="nx">c_ptr</span><span class="p">(</span><span class="kt">void</span><span class="p">)):</span><span class="w"> </span><span class="kt">void</span><span class="p">;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">const</span><span class="w"> </span><span class="nx">prepareClass</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">lib</span><span class="p">.</span><span class="nx">retrieve</span><span class="p">(</span><span class="s">'prepareClass'</span><span class="p">,</span><span class="w"> </span><span class="nx">prepareClassType</span><span class="p">),</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nx">useClass</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">lib</span><span class="p">.</span><span class="nx">retrieve</span><span class="p">(</span><span class="s">'useClass'</span><span class="p">,</span><span class="w"> </span><span class="nx">useClassType</span><span class="p">);</span><span class="w">
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><h4 id="using-classes-across-programs">
+<a href="#using-classes-across-programs">Using Classes Across Programs</a>
+</h4>
+<p>Since both the library and the application have access to the class
+definitions, it’s possible to create a class instance in one Chapel
+program, pass it to a distinct Chapel program, and invoke methods on
+it there. As the following example shows, this works even when the
+dynamic type of the class instance differs from its static type,
+requiring dynamic casts and/or virtual method dispatch.</p>
+<p>We start by creating four class instances, two allocated using our
+library’s exported procedure, and two directly in the application
+code:</p>
+<div class="highlight" data-code-path="code/announcing-chapel-2.11.chpl" data-code-section="middle" data-code-type="main" data-start-line="11"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre class="chroma" tabindex="0"><code><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span></code></pre></td>
+<td class="lntd">
+<pre class="chroma" tabindex="0"><code class="language-Chapel" data-lang="Chapel"><span class="line"><span class="cl"><span class="kd">const</span><span class="w"> </span><span class="nx">p1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">prepareClass</span><span class="p">(</span><span class="kc">false</span><span class="p">):</span><span class="w"> </span><span class="k">unmanaged</span><span class="w"> </span><span class="nx">BaseClass</span><span class="p">?,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nx">p2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">prepareClass</span><span class="p">(</span><span class="kc">true</span><span class="p">):</span><span class="w"> </span><span class="k">unmanaged</span><span class="w"> </span><span class="nx">BaseClass</span><span class="p">?,</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nx">p3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nx">BaseClass</span><span class="p">(),</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nx">p4</span><span class="p">:</span><span class="w"> </span><span class="nx">BaseClass</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nx">DerivedClass</span><span class="p">();</span><span class="w">
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p>Note that all four instances have a static type of <code>BaseClass</code>,
+though <code>p2</code> and <code>p4</code> have a dynamic type of <code>DerivedClass</code>.  In
+addition, because the externally created instances were returned as
+pointers, they end up being nilable classes since the pointers'
+values could be <code>NULL</code>.</p>
+<p>Next, we use our library’s other exported routine to invoke
+<code>sayHello()</code> on each class object by converting it to a pointer:</p>
+<div class="highlight" data-code-path="code/announcing-chapel-2.11.chpl" data-code-section="middle" data-code-type="main" data-start-line="16"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre class="chroma" tabindex="0"><code><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span></code></pre></td>
+<td class="lntd">
+<pre class="chroma" tabindex="0"><code class="language-Chapel" data-lang="Chapel"><span class="line"><span class="cl"><span class="nx">useClass</span><span class="p">(</span><span class="nx">c_ptrTo</span><span class="p">(</span><span class="nx">p1</span><span class="p">));</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">useClass</span><span class="p">(</span><span class="nx">c_ptrTo</span><span class="p">(</span><span class="nx">p2</span><span class="p">));</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">useClass</span><span class="p">(</span><span class="nx">c_ptrTo</span><span class="p">(</span><span class="nx">p3</span><span class="p">));</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">useClass</span><span class="p">(</span><span class="nx">c_ptrTo</span><span class="p">(</span><span class="nx">p4</span><span class="p">));</span><span class="w">
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p>Finally, we have the application call the methods directly:</p>
+<div class="highlight" data-code-path="code/announcing-chapel-2.11.chpl" data-code-section="middle" data-code-type="main" data-start-line="21"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre class="chroma" tabindex="0"><code><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span><span class="lnt">24
+</span></code></pre></td>
+<td class="lntd">
+<pre class="chroma" tabindex="0"><code class="language-Chapel" data-lang="Chapel"><span class="line"><span class="cl"><span class="nx">p1</span><span class="o">!</span><span class="p">.</span><span class="nx">sayHello</span><span class="p">();</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">p2</span><span class="o">!</span><span class="p">.</span><span class="nx">sayHello</span><span class="p">();</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">p3</span><span class="p">.</span><span class="nx">sayHello</span><span class="p">();</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="nx">p4</span><span class="p">.</span><span class="nx">sayHello</span><span class="p">();</span><span class="w">
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><h4 id="compiling-and-running-the-app">
+<a href="#compiling-and-running-the-app">Compiling and Running the App</a>
+</h4>
+<p>Now that we’ve got our application written, we can compile it:</p>
+<pre tabindex="0"><code class="language-terminal" data-lang="terminal">$ chpl --lib-pic=pic --no-builtin-runtime Application.chpl
+</code></pre><p>Like the library itself, we specify that we want to use PIC code and
+to dynamically load a shared runtime rather than building it into
+our executable.  This permits the library to share the same runtime
+as our application.</p>
+<p>A nice feature improvement in Chapel 2.11 occurs at runtime to
+prevent simple mistakes.  A dynamically loaded Chapel library now
+throws an error when its build configuration fails to match that of
+the host Chapel program or the Chapel runtime.  As an example, if we
+were to build our library using Chapel’s bundled <code>jemalloc</code> memory
+option but the application with <code>cstdlib</code>, we’d get the following
+error message when attempting to load the library:</p>
+<pre tabindex="0"><code class="language-terminal" data-lang="terminal">Application.chpl:150: warning: Cannot load Chapel library because of a build constant mismatch: CHPL_TARGET_JEMALLOC='bundled' versus a runtime value of 'none'
+Application.chpl:150: warning: Cannot load Chapel library because of a build constant mismatch: CHPL_TARGET_MEM='jemalloc' versus a runtime value of 'cstdlib'
+uncaught DynLoadError: Failed to load Chapel library because one or more build constants did not match runtime values
+</code></pre><p>This is a huge improvement over the Chapel 2.10 behavior where the
+application would blow up in unpredictable ways.</p>
+<p>When the library, application, and runtime configurations do match,
+our program runs as expected:</p>
+<div class="highlight"><pre class="chroma" tabindex="0"><code class="language-console" data-lang="console"><span class="line"><span class="cl"><span class="go">Hello from base class!
+</span></span></span><span class="line"><span class="cl"><span class="go">Hello from derived class!
+</span></span></span><span class="line"><span class="cl"><span class="go">Hello from base class!
+</span></span></span><span class="line"><span class="cl"><span class="go">Hello from derived class!
+</span></span></span><span class="line"><span class="cl"><span class="go">Hello from base class!
+</span></span></span><span class="line"><span class="cl"><span class="go">Hello from derived class!
+</span></span></span><span class="line"><span class="cl"><span class="go">Hello from base class!
+</span></span></span><span class="line"><span class="cl"><span class="go">Hello from derived class!
+</span></span></span></code></pre></div>
+<p>Note that regardless of which Chapel program allocates the class
+objects and which calls <code>sayHello()</code>, the correct output is
+produced.</p>
+<p>All together, these features increase the flexibility and utility of
+Chapel’s dynamic loading support, allowing more complex interactions
+between separately compiled Chapel programs and libraries through
+the use of class hierarchies.</p>
+<h3 id="github-actions-testing">
+<a href="#github-actions-testing">GitHub Actions Testing</a>
+</h3>
+<p>In the 2.11 release cycle, we’ve made significant improvements to
+the <a href="https://chapel-lang.org/blog/posts/announcing-chapel-2.10/#expanded-github-actions-testing">GitHub Actions-based CI we established in
+2.10</a>.
+These efforts mostly fall into three areas: improved performance,
+expanded coverage, and improved usefulness of test results.  All
+have been undertaken to improve the quality and coverage of our
+testing in support of community developers and users.</p>
+<h4 id="improvements-to-performance">
+<a href="#improvements-to-performance">Improvements to Performance</a>
+</h4>
+<p>We’ve started using <a href="https://ccache.dev/"><code>ccache</code></a> where applicable
+in our GitHub Actions (GA) jobs. <code>ccache</code> is a tool that caches
+compilation results, allowing them to be reused when a given
+compilation is repeated. Since we have many jobs that compile
+<code>chpl</code>, and in the great majority of cases—whether on a pull request
+(PR) or a nightly run—only a small portion of compiler code is
+changed, we can potentially save a lot of time by avoiding
+unnecessary recompilations. <a href="https://github.com/chapel-lang/chapel/pull/29502">Experimentally, we found this saves us
+8–10 minutes</a> on
+most jobs that compile <code>chpl</code>—that is, most jobs. This is most
+noticeable in reducing the time PRs spend in pre-merge testing in
+the merge queue, as well as in shortening the feedback loop on
+per-commit runs from ~20 to ~10 minutes.</p>
+<details>
+<summary>(<strong>However, our first attempt didn’t quite succeed… click for details)</strong></summary>
+<div style="padding-left: 2vw; padding-right: 2vw; padding-bottom: 2ch;">
+<p>After merging the use of <code>ccache</code>, we soon noticed that the
+performance gains observed on that PR were mostly absent from future
+runs. The problem was in how we managed caching (in GA) of the
+compilation results saved by <code>ccache</code> in <code>~/.ccache</code>; despite high
+hit rates in restoring that directory, <code>ccache</code> itself was getting
+almost no hits in a typical run.  We resolved this by making two
+changes:</p>
+<ol>
+<li>
+<p>Adjusting our GA cache keys to keep a separate entry for the
+<code>~/.ccache</code> of each job. Without this, each job relied on the
+cached results saved from the most recently run job, which was
+almost never the same job and rarely even one where cache results
+could apply (i.e., same OS, compiler, and configuration).</p>
+</li>
+<li>
+<p>Changing to only write updated caches in nightly runs (which run
+against <code>main</code>), while still reading the cache on every
+run. Since <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache">GA caches are scoped by
+branch</a>,
+only caches from runs on the <code>main</code> branch can be re-used in
+other runs anyway; savings results from PR runs caused those to
+be evicted by caches that could not be used in other runs
+anyway.</p>
+</li>
+</ol>
+<p>These changes extended the performance improvements expected from
+using <code>ccache</code> to all our runs. Additionally, change 2 improved
+the hit rate for other uses of caching in our GA jobs. We rely on
+caching of dependencies that need to be downloaded and installed
+over the network, which are a source of unreliability and a big time
+sink. Fixing our cache strategy finally made that caching effective,
+making runs that install external dependencies faster and more
+reliable.</p>
+</div>
+</details>
+<p>We were also able to significantly improve the time taken by our
+paratest jobs.  These are responsible for the majority of our test
+coverage and are the “long pole in the tent” of pre-merge
+testing. They work by splitting up a target test directory (often
+the entire test suite under <code>test/</code>) into subdirectories that can be
+run independently, then kicking off parallel child jobs for each
+directory.</p>
+<details>
+<summary><strong>(Click here for details on what was done)</strong></summary>
+<div style="padding-left: 2vw; padding-right: 2vw; padding-bottom: 2ch;">
+<p>During this release cycle, we made the following improvements to
+parallel testing:</p>
+<ul>
+<li>
+<p>Batching multiple test directories into a single child job,
+reducing overhead for shorter-running tests. This includes a
+mechanism for saving the time taken by each directory, so work can
+be spread out heuristically to prevent long tails.</p>
+</li>
+<li>
+<p>Applying our existing mechanism of splitting large test
+directories into subdirectories (which can then be divided across
+child jobs) to additional directories.</p>
+</li>
+<li>
+<p>Starting child jobs that contain more tests earlier. This means
+when we don’t have enough runners for every child job to run in
+parallel, we avoid starting a big job late in the run and creating
+a long tail.</p>
+</li>
+<li>
+<p>Enabling directories with custom <code>sub_test</code> files to run in
+parallel.  Previously we conservatively ran all ~30 of these
+serially at the start of the run, in case they could have child
+directories that depend on the parent making some changes to the
+environment or file system first. We were able to loosen this
+restriction by manually verifying that this was not relied upon
+except in the case of child directories with their own custom
+<code>sub_test</code>s, making those illegal via fatal error in <code>start_test</code>,
+and refactoring all existing ones away.</p>
+</li>
+</ul>
+</div>
+</details>
+<h4 id="expanded-test-coverage">
+<a href="#expanded-test-coverage">Expanded Test Coverage</a>
+</h4>
+<p>We greatly expanded the test coverage of our GitHub Actions
+workflows. Most of the additions were new paratest jobs; we now have
+31 such configurations, up from 4 in 2.10. These new cases cover a
+wide range of Chapel features and support, including different
+communication layers, compiler configurations, and runtime
+options. We also expanded the number of tests run within many
+existing configurations to ensure broader coverage.</p>
+<p>Notably, we’ve also added minimal testing of our Slurm launchers
+and full simulated GPU testing, configurations we previously assumed
+would not be possible to replicate in GA. The new GPU CI
+configurations test Chapel’s CUDA and ROCm code generation and
+runtime support, without requiring real GPU resources. Additionally,
+we’ve added basic testing of supported FreeBSD versions and 32-bit
+Linux in VMs. As of the 2.11 release, our GA suite’s coverage is
+essentially equivalent to that of the long-running internal-to-HPE
+correctness testing framework that the project has historically
+relied on.</p>
+<p>We also added testing that Chapel’s supporting Python scripting
+(such as <code>printchplenv</code>) works on all Python versions back to the
+minimum we claim to support (currently 3.5). This was previously a
+gap in our testing, and revealed several backwards compatibility
+issues that we’ve now resolved.</p>
+<h4 id="more-useful-testing-and-results">
+<a href="#more-useful-testing-and-results">More Useful Testing and Results</a>
+</h4>
+<p>We spent a great deal of effort improving our testing infastructure
+to make it more usable and reliable. One of the ways we did this was
+by improving the reporting of failures, making it easier for
+developers to understand what went wrong.</p>
+<p>We had a large number of tests that took too long to run on each PR,
+so those are run each night instead. On failures, a nightly report
+shows up <a href="https://chapel.discourse.group/c/notifications/nightly-testing/">on
+Discourse</a>.
+Previously, this report just looked like a list of failures, with
+links to the corresponding jobs:</p>
+<figure class="fullwide"><img src="../../posts/announcing-chapel-2.11/OldEmail.png"/>
+</figure>
+<p>Diagnosing the problem’s source could be quite painful and required
+navigating through many pages of logs to understand the root cause.
+Moreover, the mails themselves did not encode much information about
+the failures, so information was lost once the GitHub logs were
+recycled.</p>
+<p>One of the ways we improved the report was by showing the actual
+failures directly in the email. In combination, we also added a list
+of the PRs merged since the last CI run, enabling developers to
+quickly identify the breaking change and take appropriate action:</p>
+<figure class="fullwide"><img src="../../posts/announcing-chapel-2.11/FailuresAndPRs.png"/>
+</figure>
+<p>If more detail on the exact nature of the failure is needed,
+developers can still open up the GitHub logs and investigate
+further. We added direct parsing of the logs to precisely highlight
+the failing tests.  For example this failure was caused by a codegen
+issue that only surfaces when GCC is the backend compiler:</p>
+<figure class="fullwide"><img src="../../posts/announcing-chapel-2.11/FullFailure.png"/>
+</figure>
+<p>Not all failures are developer-created. Some failures can come from
+factors outside our control, like network connectivity issues,
+resource limitations, or infrastructure failures. These are
+typically harder to diagnose, but we expanded the test report to
+help developers quickly identify and disregard such failures.</p>
+<figure class="fullwide"><img src="../../posts/announcing-chapel-2.11/OOM.png"/>
+</figure>
+<figure class="fullwide"><img src="../../posts/announcing-chapel-2.11/TimeLimit.png"/>
+</figure>
+<p>Another way to improve nightly tests is to make sure that, to the
+extent possible, failures never even make it onto <code>main</code>. Ideally,
+the entire CI would run before any change is checked in. However,
+that’s not practical given the large number of tests and
+configurations we have (18,000+ tests x a few hundred
+configurations), so we run a focused subset of tests on each PR to
+catch obvious issues early. We greatly expanded these tests to cover
+many of the common failure scenarios. Pre-merge testing now covers a
+significant portion of the test suite and many portability
+configurations, which prevents most errors from making it onto
+<code>main</code>.</p>
+<figure class="fullwide"><img src="../../posts/announcing-chapel-2.11/MergeQueue.png"/>
+</figure>
+<p>Pre-merge testing now checks all three supported communication
+layers, both compiler back-ends, basic GPU testing, full OS
+portability, all supported GCC/LLVM compiler versions, and more.</p>
+<p>Since we now gate merging changes based on the success of tests, it
+is essential that testing is robust. Sporadic failures create noise
+and can block development. Even when primarily only running nightly
+tests, sporadic errors are annoying and can cause developers to
+mistakenly disregard legitimate issues. Chapel has had many such
+sporadic failures in the past, but the resource-constrained GitHub
+Actions environment made many such failures more prevalent and
+enabling pre-merge testing turned them into real blocking issues.</p>
+<p>To that end, we invested significant effort toward identifying and
+mitigating sources of sporadic failures. This included many
+infastructure-related tricks, like caching remote dependencies to
+avoid network issues.  However, we also found and fixed many real
+bugs that were underlying causes of sporadic failures, like race
+conditions in the test suite as well as Chapel’s core libraries and
+runtime.</p>
+<p>All of these changes result in Chapel 2.11 being even more robust
+and reliable for developers and users alike!</p>
+<h3 id="for-more-information">
+<a href="#for-more-information">For More Information</a>
+</h3>
+<p>If you have questions about Chapel 2.11 or any of its new features,
+please reach out on Chapel’s <a href="https://join.slack.com/t/chapelnetwork/shared_invite/zt-3p459bjlh-0TQRloaBPqkZUe_dWz~C~Q">Slack
+workspace</a>,
+<a href="https://chapel.discourse.group/">Discourse group</a>, or one of our
+other <a href="https://chapel-lang.org/forums/">community forums</a>.  We’re
+always interested in hearing more about how we can make the Chapel
+language, libraries, implementation, and tools more useful to you.</p>
+<p>And if you live in the vicinity of a Chapel developer, be sure to
+meet up with them and celebrate this 20th anniversary release!</p>
+</div>
+</main>
+<div class="container">
+<div class="share-view">
+<h3>Share this article:</h3>
+<div class="share-buttons">
+<a class="button share-button" href="https://bsky.app/intent/compose?text=Check+out+this+post+entitled+%22Announcing+Chapel+2.11%2C+our+20th+anniversary+release%21%22+on+the+Chapel+Programming+Language+blog%3A+https%3A%2F%2Fchapel-lang.org%2Fblog%2Fposts%2Fannouncing-chapel-2.11%2F" rel="noopener noreferrer" style="--button-color: #6cb0f9; --button-color-light: white;" target="_blank">
+<img alt="Share on BlueSky" height="30" src="../../img/bluesky-logo.jpg" width="30"/>
+</a>
+<a class="button share-button" href="https://www.facebook.com/sharer/sharer.php?description=Check+out+this+post+entitled+%22Announcing+Chapel+2.11%2C+our+20th+anniversary+release%21%22+on+the+Chapel+Programming+Language+blog%3A&amp;u=https%3A%2F%2Fchapel-lang.org%2Fblog%2Fposts%2Fannouncing-chapel-2.11%2F" rel="noopener noreferrer" style="--button-color: #3a559f; --button-color-light: white;" target="_blank">
+<img alt="Share on Facebook" height="30" src="../../img/facebook-logo.png" width="30"/>
+</a>
+<a class="button share-button" href="https://linkedin.com/share?text=Check+out+this+post+entitled+%22Announcing+Chapel+2.11%2C+our+20th+anniversary+release%21%22+on+the+Chapel+Programming+Language+blog%3A&amp;url=https%3A%2F%2Fchapel-lang.org%2Fblog%2Fposts%2Fannouncing-chapel-2.11%2F" rel="noopener noreferrer" style="--button-color: #2867b2; --button-color-light: white;" target="_blank">
+<img alt="Share on LinkedIn" height="30" src="../../img/linkedin-logo.png" width="30"/>
+</a>
+<a class="button share-button" href="https://new.reddit.com/submit?title=Announcing+Chapel+2.11%2C+our+20th+anniversary+release%21&amp;url=https%3A%2F%2Fchapel-lang.org%2Fblog%2Fposts%2Fannouncing-chapel-2.11%2F" rel="noopener noreferrer" style="--button-color: #ff4500; --button-color-light: white;" target="_blank">
+<img alt="Share on Reddit" height="30" src="../../img/reddit-logo.svg" width="30"/>
+</a>
+<a class="button share-button" href="http://x.com/share?text=Check+out+this+post+entitled+%22Announcing+Chapel+2.11%2C+our+20th+anniversary+release%21%22+on+the+Chapel+Programming+Language+blog%3A&amp;url=https%3A%2F%2Fchapel-lang.org%2Fblog%2Fposts%2Fannouncing-chapel-2.11%2F" rel="noopener noreferrer" style="--button-color: #000000; --button-color-light: #7a7a7a;" target="_blank">
+<img alt="Share on X" height="30" src="../../img/x-logo.svg" width="30"/>
+</a>
+</div>
+</div>
+</div>
+<nav class="container series-navigation">
+<div class="series-button-wrapper prev">
+<a class="button" href="../../posts/announcing-chapel-2.10/">
+<svg class="feather">
+<use xlink:href="../../feather-sprite.svg#chevrons-left"></use>
+</svg>
+<span>
+                    Previous in series
+                    <span class="series-button-name">
+                        
+Announcing Chapel 2.10!
+
+
+                    </span>
+</span>
+</a>
+</div>
+</nav>
+</body>
+</html>
